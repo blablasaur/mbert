@@ -1,0 +1,90 @@
+\documentclass[]{article}
+\usepackage{blindtext}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{pythonhighlight}
+\usepackage{graphicx} 
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{appendix}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{subcaption}
+\usepackage[utf8]{inputenc}
+\usepackage[colorinlistoftodos, textsize=small]{todonotes}
+\newcommand{\imagepath}{imgs/}
+\newcommand{\createimagepath}[1]{\imagepath#1}
+\newcommand{\imref}[1]{\figurename~\ref{#1}}
+\newcommand{\ima}[4]{
+	
+	\centering
+	\includegraphics[scale= #1]{#2}
+	\caption{#3}
+	\label{fig:#4}
+}
+\newcommand\fig[2]{%
+	\begin{figure}%
+		\centering
+		\includegraphics[width=.6\textwidth]{#1}%
+		\caption{#2}% 
+		\label{fig:#1}%
+	\end{figure}%
+}
+
+\renewcommand{\thesection}{\arabic{section}}
+\usepackage{pythonhighlight}
+%opening
+\title{Multilingual Bert}
+\author{Louis Genillier}
+\begin{document}
+
+\maketitle
+
+
+\section{Question 1}
+The end goal of our experiment is to see wether POS tagging learned on a given language aids in POS tagging another language, if both strings aren't annotated in the same way (same list of tags and with the same linguistic approach) the experiment would simply be uninformative.
+\section{Question 2}
+In our setup the dataset is quite small, but with considerable datasets it may be usefull to pause the parsing or to parse until a certain data size is reached. Under the hood the list constructor exhausts the iterable, here the results of the load function.\footnote{The behavior is equivalent to calling next(load(conllu-file)) and storing the returned value until no value is returned.}
+\section{Question 3}
+\begin{figure}[h]!
+	\centering
+	\includegraphics[scale=0.50]
+	{\createimagepath{TAG_dist.png}}
+	\caption{POS tag distribution in french test data  }
+	
+\end{figure}
+If we look at the ten most common tags we can see that the data is highly inbalanced, and that lazy classifier could score relatively well by predicting some form of most present class.
+\section{Question 4}
+Most of the multiword in the sequoia dataset are words like "aux" which are contractions,it realizes both a determiner and a preposition in this case. For each multiword token, its id is a span like (16 - 18), it tells which "real" UD tokens represent the multiword token.
+\section{Question 5}
+Separating multiword tokens allows to keep the grammatical labels to a minimum, meaning that the nb of classes is also kept to a minimum. This comes with a certain computational advantage but also allows for an easier transfer between languages. But more importantly, the splitting is deterministic, meaning there are strict heuristics for what is splittable and how to split it. Like most things of this nature, it is highly dependent on how the language evolves.  
+\section{Question 6}
+Only some contain spaces.
+\section{Question 7}
+But it is highly efficient, this comes from the way that the vocabulary for bert is constructed: via BPE which tracks the most frequent strings of two words in the current vocabulary. Beginning with characters and stopping once a character size threshold has been met.
+\section{Question 9}
+Because there is no one to one correspondance between UD tokens and mbert tokens of a given sentence. This means that a given UD token with its own POS will maybe span multiple mbert tokens. There is choice to be made on which label is given to all the subword tokens, but in every case there is a loss of information.
+\section{Question 12}
+This cuts the strings at the context length in order for them to be passed to the model. It could have an effect, if for example a noun is truncated but the adjective is kept, it could hinder the training. 
+\section{Question 16}
+The compute-metrics attribute of the Trainer class expects a list of functions that are called on each evaluation run to report certain metrics. 
+\section{Question 17}
+They use vastly different languages (41 languages spanning various language families).
+\section{Question 18}
+The finnish data was order of magnitudes bigger, this is why I sampled from it to get a comparable data size to the other datasets. Training on more data means more "time" to get better at a specific language, we want to test the capabilities of the model given a set amount of exposure to all languages. Furthermore, fine tuning to aggressively could lead the model to become even less multinlingual.
+\section{Question 19}
+The chosen languages are  [Finnish, Estonian, Turkish, French, Italian], among these are two inflexive languages and three agglutinative languages. Four are SVO and one SOV while being agglutinative. The aim of this experiment is to see if POS tags are distributed similarly with agglutinative and inflexional languages. Meaning to test the assumption that agglutinative languages form more syntactically rich words (complex tags more often) and if that translates to a poor knowledge transfer towards inflectional languages.
+
+\section{Question 20}
+As said with the data size, we want for this experiment models that are exposed to the same amount of linguistic data. If we use the same baseline, the problem becomes to know wether the end results come from actual discrepancies in trasnfering linguistic knowledge or from differences in complexity of tagging. The syntax of a given language may be more complex or at least harder to learn than others.
+\section{Question 21}
+\begin{figure}[h]!
+	\centering
+	\includegraphics[scale=0.50]
+	{\createimagepath{results.png}}
+	\caption{Test results on in distribution data }
+	
+\end{figure}
+First we can see that for the most part for each language the models preformed well on the languages they were fine tuned on. However for example turkish data is shockingly the easiest to get right. It is important to note that the turkish dataset was the smallest. Furthermore, if we look at our agg and inf families we can see that going from inflectional to agglutinative is easier then the inverse. Finally we can see that the in family effect is the strongest amongst agglutinative languages.
+\end{document}
